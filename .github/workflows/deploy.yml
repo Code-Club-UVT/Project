@@ -49,6 +49,8 @@ jobs:
     build-images:
         needs: list-images
         runs-on: ubuntu-latest
+        # A build takes a few minutes; the upload of the build cache has hung before. Rerun the failed jobs then.
+        timeout-minutes: 15
         strategy:
             fail-fast: true
             matrix:

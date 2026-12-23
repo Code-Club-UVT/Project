@@ -13,3 +13,4 @@
 - Verified: `tests/run.sh` (27 passed) and `images.sh` on the server in a temporary folder; locally, a changed mock tag replaced only the mock containers and the grants job. The GitHub workflow has not run.
 - The database passwords moved from `secrets/` files and the config templates into `.env`; `scripts/passwords.sh` checks them and applies a changed admin password.
 - Verified: `tests/run.sh` and a trial setup of the three environments on the server in a temporary folder; locally, changing the core and admin passwords and restarting core left every service healthy.
+- First dev deployment from `deployment-restructure` succeeded (all services healthy, admin login). The image build jobs now stop after 15 minutes: a cache upload hung once.
