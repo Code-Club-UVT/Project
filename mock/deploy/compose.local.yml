@@ -1,0 +1,7 @@
+# The mock project: how to build the images from source. Used by local-deploy/ctl.sh and by the deployment workflow.
+# Paths are relative to local-deploy/, the compose project directory there.
+services:
+  mock-api:
+    build: { context: .., dockerfile: mock/api/Dockerfile }
+  mock-web:
+    build: { context: .., dockerfile: mock/web/Dockerfile }

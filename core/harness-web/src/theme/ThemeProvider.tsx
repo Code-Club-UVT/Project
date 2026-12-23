@@ -12,38 +12,59 @@ function readStored(): Theme {
   return "system";
 }
 
-function apply(theme: Theme) {
-  const dark =
-    theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+function isDark(theme: Theme): boolean {
+  return (
+    theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches)
+  );
+}
+
+function apply(dark: boolean) {
   document.documentElement.classList.toggle("dark", dark);
 }
 
-const ThemeContext = createContext<{ theme: Theme; setTheme: (theme: Theme) => void } | null>(null);
+interface ThemeContextValue {
+  /** What the user chose (system follows the operating system). */
+  theme: Theme;
+  /** What is shown right now. */
+  resolved: "light" | "dark";
+  setTheme: (theme: Theme) => void;
+  /** Switches between light and dark (a user who picks explicitly leaves "system"). */
+  toggle: () => void;
+}
+
+const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(readStored);
+  const [dark, setDark] = useState(() => isDark(readStored()));
 
   useEffect(() => {
-    apply(theme);
+    const update = () => {
+      const next = isDark(theme);
+      apply(next);
+      setDark(next);
+    };
+    update();
     if (theme !== "system") return;
     const query = matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => apply("system");
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
   }, [theme]);
 
-  const value = useMemo(
-    () => ({
+  const value = useMemo<ThemeContextValue>(() => {
+    const setTheme = (next: Theme) => {
+      try {
+        localStorage.setItem(STORAGE_KEY, next);
+      } catch {}
+      setThemeState(next);
+    };
+    return {
       theme,
-      setTheme: (next: Theme) => {
-        try {
-          localStorage.setItem(STORAGE_KEY, next);
-        } catch {}
-        setThemeState(next);
-      },
-    }),
-    [theme],
-  );
+      resolved: dark ? "dark" : "light",
+      setTheme,
+      toggle: () => setTheme(dark ? "light" : "dark"),
+    };
+  }, [theme, dark]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

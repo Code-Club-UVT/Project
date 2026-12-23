@@ -1,5 +1,10 @@
 # Changelog
 
+## Rate limits for many users on one network
+- `AuthPerMinute` raised from 10 to 50. `refresh` and `logout` have their own limit (`SessionPerMinute`, 300)
+- Frontends are counted per app and IP (`FrontendPerMinute`, 300) instead of one counter per IP for all of them; `RateLimiting:Projects:<slug>:FrontendPerMinute` overrides it for one app, and a value below 1 stops the start
+- `RateLimitTests` runs the real routes and policies on a loopback port; 74 tests in total
+
 ## Repository restructure
 - Moved to `core/gateway/` (`core/` for the platform, `common/` for the shared libraries, one top-level folder per app). Paths in the project files, Dockerfile and docs follow; no behaviour change.
 

@@ -11,7 +11,7 @@ A tiny app that exercises the harness's iframe integration. Slug `mock`, served 
 
 ## Icon
 
-`public/icon.svg` is copied to the root of the build, so the gateway serves it at `/apps/mock/icon.svg`. The harness's app menu uses that file for every app (the convention is `icon.svg` at the app's root) and shows a default icon when it is missing.
+`public/icon.svg` is copied to the root of the build, so the gateway serves it at `/apps/mock/icon.svg`. The harness's apps menu uses that file for every app (the convention is `icon.svg` at the app's root) and shows a default icon when it is missing.
 
 It also follows the harness: `theme` (sets `data-theme` on `<html>`), `role-changed` (updates the role line) and `logout`.
 
@@ -23,4 +23,4 @@ It also follows the harness: `theme` (sets `data-theme` on `<html>`), `role-chan
 
 ## Registering it (once per environment, as a core admin)
 
-Set the `mock` project's `frontendUrl` to `http://mock-web:8080/` (`PUT /api/core/projects/{id}`, keeping its other fields) and make sure the user is a member. The gateway picks it up within its poll interval (30 s); the harness then shows a `Mock` tab. Compose: service `mock-web` in `stack-v2/docker-compose.yml` on the server (profile `mock`) and in `local-deploy/docker-compose.yml`.
+Set the `mock` project's `frontendUrl` to `http://mock-web:8080/` (`PUT /api/core/projects/{id}`, keeping its other fields) and make sure the user is a member. The gateway picks it up within its poll interval (30 s); the harness then shows a `Mock` tab. Compose: service `mock-web` in `mock/deploy/compose.yml`.

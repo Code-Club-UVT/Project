@@ -1,5 +1,4 @@
-* text=auto eol=lf
-*.sln text eol=crlf
-*.png binary
-*.jpg binary
-*.pdf binary
+# Shell, compose and SQL files run on Linux: always LF.
+*.sh text eol=lf
+*.yml text eol=lf
+*.sql text eol=lf

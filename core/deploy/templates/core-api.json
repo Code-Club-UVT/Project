@@ -1,0 +1,22 @@
+{
+  "PlatformAuth": {
+    "JwksUrl": "http://identity-api:8080/.well-known/jwks.json",
+    "AllowInsecureJwksUrl": true
+  },
+  "InternalAuth": {
+    "Callers": {
+      "identity": "@KEY_IDENTITY_CORE@"
+    }
+  },
+  "Seed": {
+    "AdminEmail": "@ADMIN_EMAIL@",
+    "CoreProject": {
+      "BackendUrl": "http://core-api:8080/api",
+      "HealthUrl": "http://core-api:8080/health"
+    },
+    "IdentityProject": {
+      "BackendUrl": "http://identity-api:8080/api",
+      "HealthUrl": "http://identity-api:8080/health"
+    }
+  }
+}

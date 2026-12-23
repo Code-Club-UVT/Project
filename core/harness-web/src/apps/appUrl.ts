@@ -1,5 +1,5 @@
 /**
- * Where an app is served: `<base path>apps/<slug>/` (the base path is `/dev/`, `/preprod/` or `/`). Apps use hash
+ * Where an app is served: `<base path>apps/<slug>/` (the base path is `/dev/`, `/test/` or `/`). Apps use hash
  * routing, so a path inside the app goes after `#`.
  */
 export function appUrl(basePath: string, slug: string, path?: string): string {

@@ -1,54 +1,148 @@
 {
-  "app": {
-    "title": "Harness",
-    "subtitle": "Pagină de test pentru conturile și gateway-ul platformei"
+  "app": { "title": "Code Club UVT" },
+  "common": { "loading": "Se încarcă…", "close": "Închide", "retry": "Încearcă din nou" },
+  "field": { "showPassword": "Arată parola", "hidePassword": "Ascunde parola" },
+  "theme": {
+    "label": "Temă",
+    "light": "Luminoasă",
+    "dark": "Întunecată",
+    "toLight": "Treci la tema luminoasă",
+    "toDark": "Treci la tema întunecată"
   },
-  "theme": { "label": "Temă", "light": "Luminoasă", "dark": "Întunecată", "system": "Sistem" },
-  "language": { "label": "Limbă", "en": "English", "ro": "Română" },
-  "common": { "loading": "Se încarcă…", "working": "Se lucrează…" },
+  "language": {
+    "label": "Limbă",
+    "switchTo": "Schimbă limba în {{language}}",
+    "en": "English",
+    "ro": "Română"
+  },
+  "nav": { "apps": "Aplicații" },
+  "landing": {
+    "headline": "Dă viață",
+    "headlineAccent": "ideilor tale",
+    "description": "Code Club este o comunitate globală de cluburi în care tinerii învață să facă jocuri, animații și site-uri web. Este mereu gratuit, iar oricine este binevenit.",
+    "join": "Alătură-te clubului",
+    "login": "Autentifică-te",
+    "register": "Înregistrează-te",
+    "features": {
+      "free": { "title": "Mereu gratuit", "text": "Fără costuri, niciodată." },
+      "make": { "title": "Creezi lucruri reale", "text": "Jocuri, animații, site-uri web." },
+      "everyone": { "title": "Pentru toți", "text": "Orice vârstă, orice nivel." }
+    }
+  },
+  "login": {
+    "title": "Bine ai revenit",
+    "subtitle": "Autentifică-te și continuă de unde ai rămas.",
+    "identifier": "Nume de utilizator sau email",
+    "identifierRequired": "Introdu numele de utilizator sau emailul.",
+    "password": "Parolă",
+    "passwordRequired": "Introdu parola.",
+    "forgot": "Ai uitat parola?",
+    "submit": "Autentifică-te",
+    "submitting": "Se autentifică",
+    "newHere": "Ești nou aici?",
+    "create": "Creează un cont",
+    "resend": "Trimite un nou link de confirmare",
+    "resent": "Am trimis un link nou. Verifică-ți emailul.",
+    "resendNeedsEmail": "Ca să primești un link nou, autentifică-te cu adresa de email în loc de numele de utilizator."
+  },
+  "register": {
+    "title": "Alătură-te clubului",
+    "subtitle": "Creează un cont. Durează un minut.",
+    "username": "Nume de utilizator",
+    "usernameHint": "Între 3 și 50 de caractere: litere, cifre, _ . -",
+    "usernameInvalid": "Folosește între 3 și 50 de litere, cifre, _ . sau -.",
+    "email": "Email",
+    "emailInvalid": "Introdu o adresă de email validă.",
+    "password": "Parolă",
+    "passwordHint": "Cel puțin {{count}} caractere.",
+    "passwordShort": "Parola trebuie să aibă cel puțin {{count}} caractere.",
+    "firstName": "Prenume (opțional)",
+    "lastName": "Nume (opțional)",
+    "submit": "Creează cont",
+    "submitting": "Se creează contul",
+    "haveAccount": "Ai deja un cont?",
+    "login": "Autentifică-te"
+  },
+  "checkEmail": {
+    "title": "Verifică-ți emailul",
+    "text": "Am trimis un link de activare la {{email}}. Deschide-l ca să începi.",
+    "textNoEmail": "Ți-am trimis un link de activare. Deschide-l ca să începi.",
+    "resend": "Trimite din nou emailul",
+    "resendIn": "Trimite din nou emailul peste {{time}}",
+    "resent": "Am trimis din nou emailul.",
+    "wrong": "Adresă greșită?",
+    "back": "Înapoi",
+    "spam": "Nu a ajuns nimic după câteva minute? Verifică dosarul de spam."
+  },
+  "forgot": {
+    "title": "Ai uitat parola?",
+    "subtitle": "Scrie adresa de email și îți trimitem un link ca să alegi una nouă.",
+    "email": "Email",
+    "submit": "Trimite linkul",
+    "submitting": "Se trimite",
+    "back": "Înapoi la autentificare",
+    "doneTitle": "Verifică-ți emailul",
+    "doneText": "Dacă adresa are un cont, am trimis un link pentru alegerea unei parole noi."
+  },
+  "reset": {
+    "title": "Alege o parolă nouă",
+    "subtitle": "Alege ceva ce știi doar tu.",
+    "newPassword": "Parolă nouă",
+    "repeat": "Repetă parola",
+    "mismatch": "Parolele nu se potrivesc.",
+    "submit": "Salvează parola",
+    "saving": "Se salvează",
+    "doneTitle": "Parola a fost schimbată",
+    "doneText": "Te poți autentifica cu parola nouă.",
+    "login": "Autentifică-te",
+    "invalidTitle": "Linkul a expirat",
+    "invalidText": "Linkul a fost deja folosit sau este prea vechi.",
+    "newLink": "Trimite un link nou"
+  },
+  "confirm": {
+    "loadingTitle": "Se activează",
+    "loadingText": "Așteaptă puțin, aproape am terminat.",
+    "doneTitle": "Gata, ești în club!",
+    "doneText": "Contul tău este activ.",
+    "login": "Autentifică-te",
+    "badTitle": "Linkul a expirat",
+    "badText": "Linkul a fost deja folosit sau este prea vechi. Autentifică-te cu adresa de email ca să primești unul nou.",
+    "toLogin": "Mergi la autentificare",
+    "networkTitle": "Fără conexiune"
+  },
+  "notFound": {
+    "title": "Pagina nu există",
+    "text": "Această pagină nu există sau nu o poți deschide.",
+    "home": "Acasă"
+  },
   "apps": {
-    "tabs": "Aplicații",
+    "tabs": "Aplicații deschise",
     "home": "Acasă",
     "menu": "Aplicațiile tale",
     "close": "Închide {{name}}",
     "role": "Rolul tău: {{role}}",
-    "loadError": "Nu am putut încărca aplicațiile tale. Reîncarcă pagina."
+    "opening": "Se deschide {{name}}",
+    "failedTitle": "{{name}} nu s-a încărcat",
+    "failedText": "Încearcă din nou peste un moment.",
+    "loadError": "Nu am putut încărca aplicațiile tale.",
+    "empty": "Încă nu ai aplicații. Cere-i mentorului tău să te adauge la un proiect.",
+    "isOpen": "Deschisă într-un tab",
+    "note": "Sunt afișate doar aplicațiile pe care le poți deschide."
   },
-  "register": {
-    "title": "Înregistrare",
-    "username": "Nume de utilizator",
-    "email": "Email",
-    "password": "Parolă",
-    "firstName": "Prenume (opțional)",
-    "lastName": "Nume (opțional)",
-    "submit": "Înregistrează-te",
-    "success": "Cont creat. Confirmă emailul, apoi autentifică-te."
+  "workspace": {
+    "welcome": "Bun venit, {{name}}!",
+    "welcomeText": "Alege o aplicație din meniul Aplicații și începe să creezi.",
+    "sessionEnded": "Sesiunea s-a încheiat. Autentifică-te din nou."
   },
-  "login": {
-    "title": "Autentificare",
-    "identifier": "Nume de utilizator sau email",
-    "password": "Parolă",
-    "submit": "Autentifică-te"
-  },
-  "session": {
-    "title": "Sesiune",
-    "anonymous": "Nu ești autentificat.",
-    "loggedInAs": "Autentificat ca {{username}} ({{email}})",
-    "expiresAt": "Tokenul de acces expiră la {{time}}",
-    "logout": "Deconectare",
-    "profile": "GET /core/users/me",
-    "projects": "GET /core/users/me/projects",
-    "mock": "GET /{{slug}}/whoami",
-    "gatewayHint": "Aceste apeluri trec prin gateway, care schimbă tokenul de acces într-un token de proiect."
-  },
+  "profile": { "menu": "Meniul contului", "myProfile": "Profilul meu", "logout": "Deconectare" },
   "errors": {
     "Network": "Serverul nu poate fi contactat. Verifică conexiunea și încearcă din nou.",
-    "Unknown": "Ceva nu a mers bine.",
+    "Unknown": "Ceva nu a mers bine. Încearcă din nou.",
     "Auth.InvalidCredentials": "Nume de utilizator, email sau parolă greșite.",
     "Auth.EmailNotConfirmed": "Confirmă mai întâi emailul.",
     "Auth.EmailTaken": "Emailul este deja înregistrat.",
     "Auth.EmailLimitReached": "Nu mai putem trimite emailuri acum. Încearcă din nou peste o oră.",
-    "Auth.UsernameTaken": "Numele de utilizator este deja folosit.",
+    "Auth.UsernameTaken": "Numele de utilizator este deja folosit. Alege altul.",
     "Auth.InvalidRefreshToken": "Sesiunea a expirat. Autentifică-te din nou.",
     "Auth.TooManyAttempts": "Prea multe încercări eșuate. Așteaptă câteva minute și încearcă din nou, sau resetează parola.",
     "Http.400": "Unele valori nu sunt valide.",

@@ -1,0 +1,34 @@
+{
+  "Jwt": {
+    "PrivateKeyPem": "@JWT_PEM@"
+  },
+  "InternalAuth": {
+    "Callers": {
+      "gateway": "@KEY_GATEWAY_IDENTITY@"
+    }
+  },
+  "Services": {
+    "Core": {
+      "Url": "http://core-api:8080",
+      "Key": "@KEY_IDENTITY_CORE@"
+    },
+    "Email": {
+      "Url": "http://email-api:8080",
+      "Key": "@KEY_IDENTITY_EMAIL@"
+    }
+  },
+  "RefreshToken": {
+    "CookieSecure": true,
+    "CookiePath": "@PUBLIC_PATH@/api/identity/auth"
+  },
+  "Seed": {
+    "Admin": {
+      "Username": "admin",
+      "Email": "@ADMIN_EMAIL@",
+      "Password": "@ADMIN_PW@"
+    }
+  },
+  "Frontend": {
+    "BaseUrl": "@PUBLIC_URL@@PUBLIC_PATH@"
+  }
+}

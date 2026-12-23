@@ -14,3 +14,6 @@
 
 # Local secrets for development (real values that must not be pushed)
 core/core-api/appsettings.Development.local.json
+
+# Local operations app: stays on the maintainer's PC
+/tools/

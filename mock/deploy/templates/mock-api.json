@@ -1,0 +1,6 @@
+{
+  "PlatformAuth": {
+    "JwksUrl": "http://identity-api:8080/.well-known/jwks.json",
+    "AllowInsecureJwksUrl": true
+  }
+}

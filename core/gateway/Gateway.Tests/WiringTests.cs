@@ -75,7 +75,9 @@ public class WiringTests
         var limits = new RateLimitOptions();
 
         Assert.Equal((30, 30, 300), (routing.PollSeconds, routing.AccessCacheSeconds, routing.StaleGraceSeconds));
-        Assert.Equal((10, 300), (limits.AuthPerMinute, limits.DefaultPerMinute));
+        Assert.Equal((50, 300), (limits.AuthPerMinute, limits.SessionPerMinute));
+        Assert.Equal((300, 300), (limits.FrontendPerMinute, limits.DefaultPerMinute));
+        Assert.Empty(limits.Projects);
     }
 
     // ---- forwarded headers

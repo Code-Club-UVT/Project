@@ -1,0 +1,13 @@
+{
+  "Identity": {
+    "InternalUrl": "http://identity-api:8080",
+    "InternalKey": "@KEY_GATEWAY_IDENTITY@"
+  },
+  "PlatformAuth": {
+    "JwksUrl": "http://identity-api:8080/.well-known/jwks.json",
+    "AllowInsecureJwksUrl": true
+  },
+  "Cors": {
+    "AllowedOrigins": [ "@PUBLIC_URL@" ]
+  }
+}

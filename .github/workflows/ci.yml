@@ -65,3 +65,17 @@ jobs:
             - name: Check and test
               working-directory: ${{ matrix.project }}
               run: npm run ci
+
+    deploy-scripts:
+        name: tests (deploy)
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v6
+
+            - name: Check and test
+              run: |
+                  shellcheck --severity=error deploy/*.sh deploy/scripts/*.sh deploy/tests/run.sh */deploy/*.sh
+                  bash deploy/tests/run.sh
+                  bash deploy/images.sh

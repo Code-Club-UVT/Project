@@ -1,16 +1,146 @@
 @import "tailwindcss";
+@import "@fontsource-variable/lexend";
 
 /* Dark mode follows the .dark class on <html>, set by theme-init.js and ThemeProvider. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-html {
+/*
+ * Code Club brand tokens (see /visual-identity at the repo root). The semantic colours below flip with the theme; the
+ * brand colours (cc-*) never change. No inline styles anywhere: the CSP forbids them, so everything is a class.
+ */
+:root {
   color-scheme: light;
+  --bg: #f7f3ed;
+  --bg-alt: #ece5d8;
+  --card: #ffffff;
+  --ink: #061719;
+  --ink-muted: #566768;
+  --line: #ddd5c6;
+  --edge: #061719;
+  --skeleton: #e5ddcf;
+  --skeleton-hi: #f2ece1;
+  --accent: #41b653;
+  --on-accent: #061719;
+  --danger: #da315f;
+  --on-danger: #f7f3ed;
+  --highlight: #f8f294;
+  --highlight-ink: #da315f;
+  --notice: #f8f294;
+  --notice-ink: #061719;
 }
 
-html.dark {
+:root.dark {
   color-scheme: dark;
+  --bg: #061719;
+  --bg-alt: #0a2124;
+  --card: #0f2b2e;
+  --ink: #f7f3ed;
+  --ink-muted: #9fb3b3;
+  --line: #1f3d40;
+  --edge: #000000;
+  --skeleton: #17383b;
+  --skeleton-hi: #21494d;
 }
 
-body {
-  @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-alt: var(--bg-alt);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-skeleton: var(--skeleton);
+  --color-skeleton-hi: var(--skeleton-hi);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+  --color-highlight: var(--highlight);
+  --color-highlight-ink: var(--highlight-ink);
+  --color-notice: var(--notice);
+  --color-notice-ink: var(--notice-ink);
+}
+
+@theme {
+  --font-sans: "Lexend Variable", Roboto, ui-sans-serif, system-ui, sans-serif;
+
+  --color-cc-green: #41b653;
+  --color-cc-green-light: #4aba7a;
+  --color-cc-red: #da315f;
+  --color-cc-yellow-light: #f8f294;
+  --color-cc-purple: #46499e;
+  --color-cc-orange: #f26a45;
+  --color-cc-pink: #ef60a3;
+  --color-cc-blue: #31a9e0;
+  --color-cc-offwhite: #f7f3ed;
+  --color-cc-black: #061719;
+
+  --radius-sm: 0.625rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.125rem;
+  --radius-xl: 1.375rem;
+
+  --shadow-hard-sm: 0 1px 0 var(--edge);
+  --shadow-hard: 0 3px 0 var(--edge);
+  --shadow-hard-lg: 0 5px 0 var(--edge);
+
+  --text-display: 2.375rem;
+  --text-display--line-height: 1.15;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 800;
+  --text-h1: 1.375rem;
+  --text-h1--line-height: 1.25;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h1--font-weight: 800;
+  --text-h2: 1.0625rem;
+  --text-h2--line-height: 1.25;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h2--font-weight: 800;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.6;
+  --text-body--font-weight: 300;
+  --text-small: 0.75rem;
+  --text-small--line-height: 1.5;
+  --text-small--font-weight: 400;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.2;
+  --text-label--font-weight: 800;
+  --text-caption: 0.6875rem;
+  --text-caption--line-height: 1.3;
+  --text-caption--font-weight: 400;
+
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-toast-in: toast-in 0.18s ease-out;
+
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-bg font-sans text-body text-ink antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
 }

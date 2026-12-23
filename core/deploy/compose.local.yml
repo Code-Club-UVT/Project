@@ -1,0 +1,19 @@
+# The platform: how to build the images from source. Used by local-deploy/ctl.sh and by the deployment workflow.
+# Paths are relative to local-deploy/, the compose project directory there.
+services:
+  migrate-core:
+    build: { context: .., dockerfile: core/core-api/Dockerfile, target: migrate }
+  migrate-identity:
+    build: { context: .., dockerfile: core/identity-api/Dockerfile, target: migrate }
+  migrate-email:
+    build: { context: .., dockerfile: core/email-api/Dockerfile, target: migrate }
+  identity-api:
+    build: { context: .., dockerfile: core/identity-api/Dockerfile, target: api }
+  core-api:
+    build: { context: .., dockerfile: core/core-api/Dockerfile, target: api }
+  email-api:
+    build: { context: .., dockerfile: core/email-api/Dockerfile, target: api }
+  gateway:
+    build: { context: .., dockerfile: core/gateway/Dockerfile }
+  harness:
+    build: { context: .., dockerfile: core/harness-web/Dockerfile }

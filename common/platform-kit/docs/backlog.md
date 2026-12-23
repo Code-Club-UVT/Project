@@ -25,4 +25,4 @@ Talk about it again before building. Notes from the first discussion:
 
 - Goal: every project API serves its OpenAPI JSON (the schema only, no Swagger UI) anonymously, and the gateway makes it public at `/api/<slug>/openapi/v1.json` in every environment. The APIM app reads the list of APIs (slug, name) from core-api's project list and the schema from that URL.
 - Suggested shape: a helper here, `MapPlatformOpenApi()`, that maps `/api/openapi/v1.json` with `AllowAnonymous()`, plus a document transformer so every API documents itself the same way (see core-api/docs/backlog.md for the path convention). This needs the `Microsoft.AspNetCore.OpenApi` package in this library: ask before adding it.
-- Open decision: public in prod too (reveals the API surface) or only behind a token/IP rule for the APIM app. Decide before building.
+- Open decision: public in live too (reveals the API surface) or only behind a token/IP rule for the APIM app. Decide before building.

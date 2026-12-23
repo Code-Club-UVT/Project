@@ -29,7 +29,7 @@ describe("appUrl", () => {
   it.each([
     ["/dev/", "mock", undefined, "/dev/apps/mock/"],
     ["/", "mock", undefined, "/apps/mock/"],
-    ["/preprod/", "my-app", "", "/preprod/apps/my-app/"],
+    ["/test/", "my-app", "", "/test/apps/my-app/"],
     ["/dev/", "mock", "/", "/dev/apps/mock/"],
   ])("base %s, slug %s, path %s gives %s", (base, slug, path, expected) => {
     expect(appUrl(base, slug, path)).toBe(expected);

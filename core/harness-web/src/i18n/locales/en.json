@@ -1,54 +1,148 @@
 {
-  "app": {
-    "title": "Harness",
-    "subtitle": "Test page for the platform's account and gateway flows"
+  "app": { "title": "Code Club UVT" },
+  "common": { "loading": "Loading…", "close": "Close", "retry": "Try again" },
+  "field": { "showPassword": "Show password", "hidePassword": "Hide password" },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "toLight": "Switch to the light theme",
+    "toDark": "Switch to the dark theme"
   },
-  "theme": { "label": "Theme", "light": "Light", "dark": "Dark", "system": "System" },
-  "language": { "label": "Language", "en": "English", "ro": "Română" },
-  "common": { "loading": "Loading…", "working": "Working…" },
+  "language": {
+    "label": "Language",
+    "switchTo": "Switch the language to {{language}}",
+    "en": "English",
+    "ro": "Română"
+  },
+  "nav": { "apps": "Apps" },
+  "landing": {
+    "headline": "Make your",
+    "headlineAccent": "ideas",
+    "description": "Code Club is a global community of clubs where young people learn to make cool games, animations and websites. It is always free, and everyone is welcome.",
+    "join": "Join the club",
+    "login": "Log in",
+    "register": "Register",
+    "features": {
+      "free": { "title": "Always free", "text": "No cost, ever." },
+      "make": { "title": "Make real things", "text": "Games, animations, websites." },
+      "everyone": { "title": "For everyone", "text": "Every age, every level." }
+    }
+  },
+  "login": {
+    "title": "Welcome back",
+    "subtitle": "Log in to pick up where you left off.",
+    "identifier": "Username or email",
+    "identifierRequired": "Enter your username or email.",
+    "password": "Password",
+    "passwordRequired": "Enter your password.",
+    "forgot": "Forgot password?",
+    "submit": "Log in",
+    "submitting": "Logging in",
+    "newHere": "New here?",
+    "create": "Create an account",
+    "resend": "Send a new confirmation link",
+    "resent": "We sent a new link. Check your inbox.",
+    "resendNeedsEmail": "To get a new link, log in with your email address instead of your username."
+  },
+  "register": {
+    "title": "Join the club",
+    "subtitle": "Make an account. It takes a minute.",
+    "username": "Username",
+    "usernameHint": "3 to 50 characters: letters, digits, _ . -",
+    "usernameInvalid": "Use 3 to 50 letters, digits, _ . or -.",
+    "email": "Email",
+    "emailInvalid": "Enter a valid email address.",
+    "password": "Password",
+    "passwordHint": "At least {{count}} characters.",
+    "passwordShort": "Your password needs at least {{count}} characters.",
+    "firstName": "First name (optional)",
+    "lastName": "Last name (optional)",
+    "submit": "Create account",
+    "submitting": "Creating account",
+    "haveAccount": "Already a member?",
+    "login": "Log in"
+  },
+  "checkEmail": {
+    "title": "Check your inbox",
+    "text": "We sent an activation link to {{email}}. Open it to start making.",
+    "textNoEmail": "We sent you an activation link. Open it to start making.",
+    "resend": "Resend email",
+    "resendIn": "Resend email in {{time}}",
+    "resent": "We sent the email again.",
+    "wrong": "Wrong address?",
+    "back": "Go back",
+    "spam": "Nothing after a few minutes? Check your spam folder."
+  },
+  "forgot": {
+    "title": "Forgot your password?",
+    "subtitle": "Enter your email and we will send you a link to choose a new one.",
+    "email": "Email",
+    "submit": "Send link",
+    "submitting": "Sending",
+    "back": "Back to log in",
+    "doneTitle": "Check your inbox",
+    "doneText": "If that email has an account, we sent a link to choose a new password."
+  },
+  "reset": {
+    "title": "Choose a new password",
+    "subtitle": "Pick something only you know.",
+    "newPassword": "New password",
+    "repeat": "Repeat password",
+    "mismatch": "The passwords do not match.",
+    "submit": "Save password",
+    "saving": "Saving",
+    "doneTitle": "Password changed",
+    "doneText": "You can log in with your new password.",
+    "login": "Log in",
+    "invalidTitle": "Link expired",
+    "invalidText": "This link was used or is too old.",
+    "newLink": "Send a new link"
+  },
+  "confirm": {
+    "loadingTitle": "Activating",
+    "loadingText": "Hold on, almost there.",
+    "doneTitle": "You are in!",
+    "doneText": "Your account is active.",
+    "login": "Log in",
+    "badTitle": "Link expired",
+    "badText": "This link was used or is too old. Log in with your email address to get a new one.",
+    "toLogin": "Go to log in",
+    "networkTitle": "No connection"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This page does not exist, or you cannot open it.",
+    "home": "Go home"
+  },
   "apps": {
-    "tabs": "Apps",
+    "tabs": "Open apps",
     "home": "Home",
     "menu": "Your apps",
     "close": "Close {{name}}",
     "role": "Your role: {{role}}",
-    "loadError": "Could not load your apps. Reload the page to try again."
+    "opening": "Opening {{name}}",
+    "failedTitle": "{{name}} did not load",
+    "failedText": "Try again in a moment.",
+    "loadError": "Could not load your apps.",
+    "empty": "No apps yet. Ask your mentor to add you to a project.",
+    "isOpen": "Open in a tab",
+    "note": "Only apps you can open are listed."
   },
-  "register": {
-    "title": "Register",
-    "username": "Username",
-    "email": "Email",
-    "password": "Password",
-    "firstName": "First name (optional)",
-    "lastName": "Last name (optional)",
-    "submit": "Register",
-    "success": "Account created. Confirm the email, then log in."
+  "workspace": {
+    "welcome": "Welcome, {{name}}!",
+    "welcomeText": "Pick an app from the Apps menu and start making.",
+    "sessionEnded": "Your session ended. Log in again."
   },
-  "login": {
-    "title": "Log in",
-    "identifier": "Username or email",
-    "password": "Password",
-    "submit": "Log in"
-  },
-  "session": {
-    "title": "Session",
-    "anonymous": "Not logged in.",
-    "loggedInAs": "Logged in as {{username}} ({{email}})",
-    "expiresAt": "Access token expires at {{time}}",
-    "logout": "Log out",
-    "profile": "GET /core/users/me",
-    "projects": "GET /core/users/me/projects",
-    "mock": "GET /{{slug}}/whoami",
-    "gatewayHint": "These calls go through the gateway, which swaps the access token for a project token."
-  },
+  "profile": { "menu": "Account menu", "myProfile": "My profile", "logout": "Log out" },
   "errors": {
     "Network": "Cannot reach the server. Check the connection and try again.",
-    "Unknown": "Something went wrong.",
+    "Unknown": "Something went wrong. Try again.",
     "Auth.InvalidCredentials": "Wrong username, email or password.",
     "Auth.EmailNotConfirmed": "Confirm your email first.",
     "Auth.EmailTaken": "That email is already registered.",
     "Auth.EmailLimitReached": "We cannot send more emails right now. Try again in an hour.",
-    "Auth.UsernameTaken": "That username is taken.",
+    "Auth.UsernameTaken": "That username is taken. Try another.",
     "Auth.InvalidRefreshToken": "Your session expired. Log in again.",
     "Auth.TooManyAttempts": "Too many failed attempts. Wait a few minutes and try again, or reset your password.",
     "Http.400": "Some of the values are not valid.",

@@ -1,5 +1,18 @@
 # Changelog
 
+## nginx: higher auth limits, session calls counted apart
+- Two `limit_req` zones: `session` (360/min, burst 100) for `refresh` and `logout`, `auth` (60/min, burst 50, was 20 and 10) for the other auth paths
+
+## Redesign: Code Club look, public pages, new workspace
+- New look from the Code Club brand: Lexend (self-hosted), brand colours as tokens with a light and a dark theme, rounded "sticker" components, playful but readable; everything responsive. New dependencies: `lucide-react`, `@fontsource-variable/lexend`.
+- New pages: landing (logged-out home), login, register, check-your-inbox, forgot password, reset password (from the email), confirm email (from the email), page not found, and `/styleguide`. Every other page needs a login: a visitor is sent to `/login?next=...` and brought back afterwards.
+- New workspace for logged-in users: header (apps menu button, logo, language, theme, profile menu with a place for the picture), tab bar (Home cannot be closed), apps drawer (icon, name, role), welcome message in the Home tab, log out in the profile menu. "My profile" is a button with no action yet.
+- Loading and error states: skeletons for the apps list and the page, a splash while the session is checked, "opening" and "did not load" panels for apps, banners (offline, error), toasts (including "your session ended"), and buttons with a loading state.
+- New: `src/{ui,layout,pages,routes,workspace,lib}/`, `api/auth.ts` (confirm-email, resend-confirmation, forgot-password, reset-password), `api/useProblemMessage.ts`, `auth/SessionWatcher.tsx`.
+- Removed: the old test page (register, login and session cards with the whoami buttons), `AppMenu`, `AppTabs`, `api/whoami.ts`, `components/`.
+- No tests were added (by choice); the existing 33 still pass. Biome and the type check are clean, the production build works.
+- Checked in the browser against the dev environment's API (dev server on localhost): landing, login validation, redirect from `/app/mock` to `/login?next=...`, Romanian and English, light and dark, expired-link pages without a token, page not found. Not checked yet: the logged-in screens, the email flows on dev, and the layout on a real phone.
+
 ## nginx: case-insensitive API rules; restructure
 - The regex locations in `nginx/api-open.conf` and `nginx/api-restricted.conf` are case-insensitive (`~*`). ASP.NET routing ignores case, so `/api/identity/AUTH/login` used to skip the auth rate limit and `/api/<slug>/OpenAPI/...` the 404 of the restricted mode.
 - New error text `Auth.EmailLimitReached` (en, ro).

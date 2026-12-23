@@ -1,0 +1,16 @@
+{
+  "InternalAuth": {
+    "Callers": {
+      "identity": "@KEY_IDENTITY_EMAIL@"
+    }
+  },
+  "Smtp": {
+    "Enabled": @SMTP_ENABLED@,
+    "Host": "smtp.gmail.com",
+    "Port": 587,
+    "Username": "@SMTP_USERNAME@",
+    "Password": "@SMTP_PW@",
+    "FromAddress": "@SMTP_USERNAME@",
+    "FromName": "CodeClub UVT"
+  }
+}

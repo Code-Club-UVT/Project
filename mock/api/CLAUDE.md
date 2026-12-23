@@ -4,7 +4,7 @@ Instructions for `mock/api/`. The root [CLAUDE.md](../../CLAUDE.md) also applies
 
 ## Overview
 
-A throw-away project API (ASP.NET Core, .NET 10, project `MockApi`, slug `mock`) built on [platform-kit](../../common/platform-kit/CLAUDE.md). It has no data and no business logic. Its only job is to test the whole chain in a deployed environment: browser, reverse proxy, gateway, project token, a real API. It is deployed to preprod and prod (compose profile `mock`) and is registered as a project in core-api by hand (as a core admin).
+A throw-away project API (ASP.NET Core, .NET 10, project `MockApi`, slug `mock`) built on [platform-kit](../../common/platform-kit/CLAUDE.md). It has no data and no business logic. Its only job is to test the whole chain in a deployed environment: browser, reverse proxy, gateway, project token, a real API. It is deployed to test and live (`mock/deploy/`) and is registered as a project in core-api by hand (as a core admin).
 
 ## Commands
 

@@ -1,13 +1,21 @@
+import { PlugZap } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useMatch } from "react-router-dom";
 import type { MyProject } from "../api/projects";
 import { config } from "../config";
+import { Button } from "../ui/Button";
+import { IconBubble } from "../ui/IconBubble";
+import { Skeleton } from "../ui/Skeleton";
+import { Spinner } from "../ui/Spinner";
 import { useAppBridge } from "./AppBridge";
 import { appPathFromRoute, appUrl } from "./appUrl";
 import { useOpenTabs } from "./OpenTabs";
 
-const VISIBLE =
-  "block h-[calc(100vh-16rem)] min-h-96 w-full rounded-lg border border-slate-300 bg-white dark:border-slate-700";
+/** An app that has not finished loading after this long is shown as "did not load" with a way to try again. */
+const LOAD_TIMEOUT_MS = 20_000;
+
+type FrameStatus = "loading" | "ready" | "failed";
 
 function AppFrame({
   app,
@@ -18,19 +26,71 @@ function AppFrame({
   initialPath: string;
   active: boolean;
 }) {
+  const { t } = useTranslation();
   const { host } = useAppBridge();
   const ref = useRef<HTMLIFrameElement>(null);
+  const [status, setStatus] = useState<FrameStatus>("loading");
+  const [attempt, setAttempt] = useState(0);
 
   // Register with the host before the frame gets its address, so its first `ready` is answered.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` restarts the load (the frame is replaced).
   useEffect(() => {
     const frame = ref.current;
     if (!frame || !host) return;
     const unregister = host.register(app.slug, frame);
     frame.src = appUrl(config.basePath, app.slug, initialPath);
-    return unregister;
-  }, [host, app.slug, initialPath]);
+    const timer = setTimeout(
+      () => setStatus((current) => (current === "loading" ? "failed" : current)),
+      LOAD_TIMEOUT_MS,
+    );
+    return () => {
+      clearTimeout(timer);
+      unregister();
+    };
+  }, [host, app.slug, initialPath, attempt]);
 
-  return <iframe ref={ref} title={app.name} className={active ? VISIBLE : "hidden"} />;
+  return (
+    <div className={active ? "absolute inset-0" : "hidden"}>
+      <iframe
+        key={attempt}
+        ref={ref}
+        title={app.name}
+        onLoad={() => setStatus("ready")}
+        className="block size-full border-0 bg-card"
+      />
+      {status !== "ready" && (
+        <div className="absolute inset-0 grid place-items-center bg-bg p-4">
+          <div
+            role={status === "failed" ? "alert" : "status"}
+            className="flex w-full max-w-xs flex-col items-center gap-2.5 rounded-lg border-2 border-line bg-card px-5 py-6 text-center"
+          >
+            {status === "loading" ? (
+              <>
+                <Spinner className="size-7" />
+                <p className="text-h2">{t("apps.opening", { name: app.name })}</p>
+                <Skeleton className="h-3 w-40" />
+              </>
+            ) : (
+              <>
+                <IconBubble icon={PlugZap} color="yellow" size="l" />
+                <p className="text-h2">{t("apps.failedTitle", { name: app.name })}</p>
+                <p className="text-small text-ink-muted">{t("apps.failedText")}</p>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setStatus("loading");
+                    setAttempt((current) => current + 1);
+                  }}
+                >
+                  {t("common.retry")}
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 interface Opened {

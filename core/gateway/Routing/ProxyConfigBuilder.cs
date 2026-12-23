@@ -15,6 +15,8 @@ public sealed record ProjectConfig(IReadOnlyList<RouteConfig> Routes, IReadOnlyL
 public static class ProxyConfigBuilder
 {
     public const string AuthRateLimitPolicy = "per-ip-auth";
+    public const string SessionRateLimitPolicy = "per-ip-session";
+    public const string FrontendRateLimitPolicy = "per-ip-frontend";
     public const string DefaultRateLimitPolicy = "per-user";
     public const string CorsPolicy = "frontend";
 
@@ -29,6 +31,9 @@ public static class ProxyConfigBuilder
     public const string RouteKindFrontend = "frontend";
 
     private const string IdentitySlug = "identity";
+
+    /// <summary>Identity's auth endpoints that work on the refresh cookie alone.</summary>
+    private static readonly string[] SessionEndpoints = ["refresh", "logout"];
 
     /// <summary>Route and cluster id of a project's frontend. The '/' cannot be part of a slug, so it never collides.</summary>
     public static string FrontendId(string slug) => slug + "/web";
@@ -92,9 +97,15 @@ public static class ProxyConfigBuilder
 
             if (project.Slug == IdentitySlug)
             {
-                // Stricter limit for login, register, password reset, ... (per IP). The id contains a '/', which a slug cannot,
-                // so it can never collide with the route of a project.
+                // Stricter limit for login, register, password reset, ... (per IP). The ids contain a '/', which a slug cannot,
+                // so they can never collide with the route of a project.
                 routes.Add(NewRoute(project.Slug + "/auth", project.Slug, prefix + "/auth/{**rest}", prefix, AuthRateLimitPolicy, authorizationPolicy, metadata, order: -1));
+
+                // Every open page calls these, so they have their own, higher limit. Exact paths, ahead of the route above.
+                foreach (var endpoint in SessionEndpoints)
+                {
+                    routes.Add(NewRoute(project.Slug + "/" + endpoint, project.Slug, prefix + "/auth/" + endpoint, prefix, SessionRateLimitPolicy, authorizationPolicy, metadata, order: -2));
+                }
             }
 
             clusters.Add(NewBackendCluster(project));
@@ -112,7 +123,7 @@ public static class ProxyConfigBuilder
                 [RouteKindKey] = RouteKindFrontend
             };
 
-            routes.Add(NewRoute(FrontendId(project.Slug), FrontendId(project.Slug), prefix + "/{**rest}", prefix, DefaultRateLimitPolicy, "anonymous", metadata, order: 0));
+            routes.Add(NewRoute(FrontendId(project.Slug), FrontendId(project.Slug), prefix + "/{**rest}", prefix, FrontendRateLimitPolicy, "anonymous", metadata, order: 0));
             clusters.Add(NewFrontendCluster(project));
         }
 

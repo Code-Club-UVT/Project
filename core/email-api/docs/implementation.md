@@ -67,3 +67,5 @@ On the dev server (2026-11-05, commit 3252626, through Caddy and the gateway at 
 ## Tests
 
 `EmailApi.Tests/` (xunit, `dotnet test EmailApi.Tests`, no Docker or database): the templates and `EmailService` with a fake sender and repository, the internal controller, and the startup rules. `SmtpEmailSender` is not tested (it needs a mail server). Run by `.github/workflows/ci.yml`.
+
+In the Docker deployments the connection string is set by `core/deploy/compose.yml` from the password in `.env`, not by the config file.

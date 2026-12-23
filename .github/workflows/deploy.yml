@@ -1,25 +1,30 @@
 name: Deployment
 
-# push to main                  -> preprod (images tagged <sha> and latest)
-# published GitHub Release      -> prod    (images tagged with the release tag only)
-# any branch, started by hand   -> dev     (images tagged <sha>)
+# push to main                  -> test    (images also tagged latest)
+# published GitHub Release      -> live    (images also tagged with the release name)
+# any branch, started by hand   -> dev     (images tagged by source only)
 on:
     push:
         branches: [main]
     release:
         types: [published]
     workflow_dispatch:
+        inputs:
+            rebuild:
+                description: "Rebuild every image, also of unchanged projects (picks up base image updates)"
+                type: boolean
+                default: false
 
 permissions:
     contents: read
     packages: write
 
 env:
-    # The image tag deploy.sh is given: the release tag for a release, the commit sha otherwise
+    # The name of the release: the release tag for a release, the commit sha otherwise
     IMAGE_TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || github.sha }}
 
 concurrency:
-    group: deploy-${{ github.event_name == 'release' && 'prod' || github.ref_name == 'main' && 'preprod' || 'dev' }}
+    group: deploy-${{ github.event_name == 'release' && 'live' || github.ref_name == 'main' && 'test' || 'dev' }}
     cancel-in-progress: false
 
 jobs:
@@ -27,23 +32,27 @@ jobs:
     tests:
         uses: ./.github/workflows/ci.yml
 
-    build-images:
+    # The images to build come from the build sections of every <project>/deploy/compose.local.yml.
+    list-images:
         needs: tests
+        runs-on: ubuntu-latest
+        outputs:
+            images: ${{ steps.list.outputs.images }}
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v6
+
+            - name: List the images
+              id: list
+              run: echo "images=$(bash deploy/images.sh)" >> "$GITHUB_OUTPUT"
+
+    build-images:
+        needs: list-images
         runs-on: ubuntu-latest
         strategy:
             fail-fast: true
             matrix:
-                include:
-                    - { name: identity-api, dockerfile: core/identity-api/Dockerfile, target: api }
-                    - { name: identity-api-migrate, dockerfile: core/identity-api/Dockerfile, target: migrate }
-                    - { name: core-api, dockerfile: core/core-api/Dockerfile, target: api }
-                    - { name: core-api-migrate, dockerfile: core/core-api/Dockerfile, target: migrate }
-                    - { name: email-api, dockerfile: core/email-api/Dockerfile, target: api }
-                    - { name: email-api-migrate, dockerfile: core/email-api/Dockerfile, target: migrate }
-                    - { name: gateway, dockerfile: core/gateway/Dockerfile, target: "" }
-                    - { name: mock-api, dockerfile: mock/api/Dockerfile, target: "" }
-                    - { name: mock-web, dockerfile: mock/web/Dockerfile, target: "" }
-                    - { name: harness, dockerfile: core/harness-web/Dockerfile, target: "" }
+                include: ${{ fromJSON(needs.list-images.outputs.images) }}
 
         steps:
             - name: Checkout code
@@ -63,36 +72,70 @@ jobs:
               id: image
               run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}/${{ matrix.name }}" >> "$GITHUB_OUTPUT"
 
+            # The tag is a fingerprint of the source (tags.sh): an image that exists does not need building.
+            - name: Look for the image
+              id: found
+              run: |
+                  if docker manifest inspect "${{ steps.image.outputs.name }}:${{ matrix.tag }}" >/dev/null 2>&1; then
+                    echo "exists=true" >> "$GITHUB_OUTPUT"
+                  fi
+
             - name: Build and push image
+              if: steps.found.outputs.exists != 'true' || inputs.rebuild
               uses: docker/build-push-action@v6
               with:
                   context: .
                   file: ${{ matrix.dockerfile }}
                   target: ${{ matrix.target }}
                   push: true
-                  tags: |
-                      ${{ steps.image.outputs.name }}:${{ env.IMAGE_TAG }}
-                      ${{ github.event_name == 'push' && github.ref_name == 'main' && format('{0}:latest', steps.image.outputs.name) || '' }}
+                  no-cache: ${{ inputs.rebuild == true }}
+                  pull: ${{ inputs.rebuild == true }}
+                  tags: ${{ steps.image.outputs.name }}:${{ matrix.tag }}
                   cache-from: type=gha,scope=${{ matrix.name }}
                   cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+
+            # Readable extra names: latest on main, the release name on a release.
+            - name: Add the release tags
+              if: github.event_name == 'release' || (github.event_name == 'push' && github.ref_name == 'main')
+              run: |
+                  extra="${{ github.event_name == 'release' && github.event.release.tag_name || 'latest' }}"
+                  docker buildx imagetools create -t "${{ steps.image.outputs.name }}:$extra" "${{ steps.image.outputs.name }}:${{ matrix.tag }}"
 
     deploy:
         needs: build-images
         runs-on: ubuntu-latest
+        # The GitHub environment of the same name (created by the first run; protection rules are set in the repo settings).
+        environment: ${{ github.event_name == 'release' && 'live' || github.ref_name == 'main' && 'test' || 'dev' }}
 
         steps:
             - name: Pick the environment
               id: env
               run: |
                   if [ "${GITHUB_EVENT_NAME}" = "release" ]; then
-                    echo "name=prod" >> "$GITHUB_OUTPUT"
+                    echo "name=live" >> "$GITHUB_OUTPUT"
                   elif [ "${GITHUB_REF_NAME}" = "main" ]; then
-                    echo "name=preprod" >> "$GITHUB_OUTPUT"
+                    echo "name=test" >> "$GITHUB_OUTPUT"
                   else
                     echo "name=dev" >> "$GITHUB_OUTPUT"
                   fi
 
-            # The compose files, scripts and config live on the server in ~/codeclub-uvt (see its README); this only starts the new version.
+            - name: Checkout code
+              uses: actions/checkout@v6
+
+            # Stack files come from each project's deploy/ folder, scripts from deploy/. Settings and secrets stay on the server.
+            - name: Gather the deployment files
+              run: bash deploy/pack.sh pack
+
+            - name: Upload the deployment files
+              uses: appleboy/scp-action@v1
+              with:
+                  host: ${{ secrets.HOST }}
+                  username: ${{ secrets.USERNAME }}
+                  key: ${{ secrets.PRIVATE_KEY }}
+                  source: pack/*
+                  strip_components: 1
+                  target: codeclub-uvt/incoming/${{ steps.env.outputs.name }}-${{ env.IMAGE_TAG }}
+
             - name: Deploy on the server
               uses: appleboy/ssh-action@v1
               env:
@@ -104,5 +147,6 @@ jobs:
                   key: ${{ secrets.PRIVATE_KEY }}
                   envs: GHCR_USER,GHCR_TOKEN
                   script: |
-                      cd /home/${{ secrets.USERNAME }}/codeclub-uvt
-                      sudo GHCR_USER="$GHCR_USER" GHCR_TOKEN="$GHCR_TOKEN" bash scripts/deploy.sh ${{ steps.env.outputs.name }} ${{ env.IMAGE_TAG }}
+                      upload=/home/${{ secrets.USERNAME }}/codeclub-uvt/incoming/${{ steps.env.outputs.name }}-${{ env.IMAGE_TAG }}
+                      trap 'rm -rf "$upload"' EXIT
+                      sudo GHCR_USER="$GHCR_USER" GHCR_TOKEN="$GHCR_TOKEN" bash "$upload/install.sh" ${{ steps.env.outputs.name }} ${{ env.IMAGE_TAG }}

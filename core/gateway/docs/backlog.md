@@ -11,7 +11,7 @@
 - **Push instead of poll**: PostgreSQL LISTEN/NOTIFY (or a version row) to update routes and drop cached access immediately.
 - **Active health checks**: configured when a project has a `HealthUrl`, but not exercised by the tests (a destination being marked unhealthy and recovering). With a single destination YARP still tries it when it is unhealthy.
 - **Unknown routes answer 401** for anonymous requests (the fallback policy of `platform-kit`) and 404 for authenticated ones. Probably fine; revisit if the SPA needs to tell them apart.
-- **Per-project settings**: timeouts, body size limits, rate limits, extra allowed origins. All global today.
+- **Per-project settings**: timeouts, body size limits, API rate limits, extra allowed origins are global today. Only the frontend rate limit can be set per project (configuration, not the database).
 - **Streaming, WebSockets, large uploads**: YARP supports them, nothing here was tested with them.
 - **Monitoring**: a status endpoint or dashboard that shows project health (from the probes), request metrics and the cache state; OpenTelemetry or Prometheus.
 - **Request logging / audit**: log denied requests (403/401) with user, project and reason in a queryable store (see core-api backlog).
@@ -30,6 +30,7 @@
 
 ## Review findings not fixed yet (2026-11-09)
 - **Forwarded headers**: `Proxy:TrustedNetworks` defaults to all of `172.16.0.0/12`, so any container on the shared Docker network could set `X-Forwarded-For` and dodge the per-IP rate limit. Narrow it to the harness container's network or address.
-- **`/apps/<slug>/` is anonymous** (by design) and shares the per-IP limit of 300 requests per minute; many users behind one address, each page load fetching several files, could hit it. Slugs of projects with a frontend can be discovered. Consider a separate, higher limit for static files.
+- **`/apps/<slug>/` is anonymous** (by design), limited to 300 requests per minute per IP and app. Set `RateLimiting:Projects:<slug>:FrontendPerMinute` once an app's file count is known: 50 users behind one address get about 6 files each per minute at the default. Slugs of projects with a frontend can be discovered.
+- **Load**: the server was never tested with many users at once; run a load test on dev before the first large session.
 - **Access staleness**: a revoked or disabled user keeps access for up to `AccessCacheSeconds` (30 s) at the gateway, and up to the access-token lifetime (15 min) on identity's own endpoints.
 - **Internal trust**: the internal key and the JWKS download travel over plain HTTP inside the Docker network (`AllowInsecureJwksUrl`).

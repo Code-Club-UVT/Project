@@ -41,14 +41,35 @@ public sealed class RoutingOptions
 public sealed class RateLimitOptions
 {
     public const string SectionName = "RateLimiting";
+    public const int MaxPerMinute = 1_000_000;
 
-    /// <summary>Per client IP, for identity's auth endpoints (login, register, ...).</summary>
+    /// <summary>Per client IP, for identity's credential and email endpoints (login, register, password reset, ...).</summary>
     [Range(1, 100000)]
-    public int AuthPerMinute { get; set; } = 10;
+    public int AuthPerMinute { get; set; } = 50;
+
+    /// <summary>Per client IP, for identity's session endpoints (refresh, logout): they use the refresh cookie, not a password.</summary>
+    [Range(1, 100000)]
+    public int SessionPerMinute { get; set; } = 300;
+
+    /// <summary>Per client IP and app, for the static files of a frontend, unless <see cref="Projects"/> says otherwise.</summary>
+    [Range(1, MaxPerMinute)]
+    public int FrontendPerMinute { get; set; } = 300;
 
     /// <summary>Per user (or per IP when anonymous), for everything else.</summary>
-    [Range(1, 1000000)]
+    [Range(1, MaxPerMinute)]
     public int DefaultPerMinute { get; set; } = 300;
+
+    /// <summary>Limits of single projects, by slug.</summary>
+    public Dictionary<string, ProjectRateLimitOptions> Projects { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public int FrontendPerMinuteFor(string slug) =>
+        Projects.TryGetValue(slug, out var project) && project.FrontendPerMinute is { } limit ? limit : FrontendPerMinute;
+}
+
+public sealed class ProjectRateLimitOptions
+{
+    /// <summary>Replaces <see cref="RateLimitOptions.FrontendPerMinute"/> for this project; absent keeps the general limit.</summary>
+    public int? FrontendPerMinute { get; set; }
 }
 
 public sealed class FrontendCorsOptions

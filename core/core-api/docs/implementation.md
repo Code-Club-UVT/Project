@@ -148,3 +148,5 @@ On the dev server (2026-11-05, commit 3252626, through Caddy and the gateway at 
 ## Tests
 
 `CoreApi.Tests/` (xunit, `dotnet test CoreApi.Tests`, no Docker or database): real services on hand-written in-memory repositories (`Support/Fakes.cs`, `Support/CoreFixture.cs`) and a fake clock; the fake member repository loads the project, role and user the way the EF queries do. The database behaviour (cascades, unique keys, migrations) is not covered. Run by `.github/workflows/ci.yml`.
+
+In the Docker deployments the connection string is set by `core/deploy/compose.yml` from the password in `.env`, not by the config file.

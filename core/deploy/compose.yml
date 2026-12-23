@@ -1,0 +1,182 @@
+# The platform itself: database, migrations, identity, core, email, gateway and the harness. Always started; the other
+# projects (<project>/deploy/compose.yml) are added on top, so they form ONE compose project with it.
+# The compose project directory is the environment folder (dev/, test/ or live/): ./config, ./data and .env (with the database passwords) are that
+# environment's own.
+
+name: uvt-${ENV_NAME}
+
+networks:
+  env:
+    name: uvt-${ENV_NAME}
+    external: true # created by scripts/lib.sh, shared with the reverse proxy
+
+x-dotnet-health: &dotnet-health
+  test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health HTTP/1.0\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q ' 200 '"]
+  interval: 10s
+  timeout: 5s
+  retries: 12
+  start_period: 20s
+
+# Applied to the long-running app containers: no capabilities and a read-only root filesystem (everything an app writes
+# goes to /tmp, which is a tmpfs). The mounted config files are read-only anyway. no-new-privileges is NOT used: on
+# this server it stops every container from starting ("exec ...: operation not permitted", the dotnet binary and the
+# harness entrypoint alike).
+x-hardened: &hardened
+  read_only: true
+  cap_drop: [ALL]
+  tmpfs: ["/tmp"]
+
+x-migrate: &migrate
+  restart: "no"
+  networks: [env]
+  entrypoint: ["sh", "/migrate.sh"]
+  environment:
+    PG_ADMIN_PASSWORD: ${PG_ADMIN_PASSWORD:?set it in .env}
+  volumes:
+    - ${CORE_DIR:-./release/stack/core}/migrate.sh:/migrate.sh:ro
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: ${ENV_NAME}-postgres
+    restart: unless-stopped
+    networks: [env]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: platform
+      # Only used when the database is created; scripts/passwords.sh applies a later change.
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD:?set it in .env}
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # One-shot jobs: apply each service's EF migrations (as the database owner), one after the other (they share the
+  # citext extension, which must not be created twice at the same moment).
+  migrate-core:
+    <<: *migrate
+    image: ${REGISTRY}/core-api-migrate:${IMAGE_TAG_CORE}
+    container_name: ${ENV_NAME}-migrate-core
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  migrate-identity:
+    <<: *migrate
+    image: ${REGISTRY}/identity-api-migrate:${IMAGE_TAG_CORE}
+    container_name: ${ENV_NAME}-migrate-identity
+    depends_on:
+      migrate-core: { condition: service_completed_successfully }
+
+  migrate-email:
+    <<: *migrate
+    image: ${REGISTRY}/email-api-migrate:${IMAGE_TAG_CORE}
+    container_name: ${ENV_NAME}-migrate-email
+    depends_on:
+      migrate-identity: { condition: service_completed_successfully }
+
+  # One-shot: creates the database roles and their grants (idempotent), then exits.
+  db-setup:
+    image: postgres:17
+    container_name: ${ENV_NAME}-db-setup
+    restart: "no"
+    networks: [env]
+    entrypoint: ["sh", "/db-setup.sh"]
+    environment:
+      # Changes with every deploy, so compose re-runs this job: a changed grants.sql or new tables get their grants.
+      DEPLOY_TAG: ${RELEASE:-local}
+      PG_ADMIN_PASSWORD: ${PG_ADMIN_PASSWORD:?set it in .env}
+      PG_IDENTITY_PASSWORD: ${PG_IDENTITY_PASSWORD:?set it in .env}
+      PG_CORE_PASSWORD: ${PG_CORE_PASSWORD:?set it in .env}
+      PG_EMAIL_PASSWORD: ${PG_EMAIL_PASSWORD:?set it in .env}
+      PG_GATEWAY_PASSWORD: ${PG_GATEWAY_PASSWORD:?set it in .env}
+    volumes:
+      - ${CORE_DIR:-./release/stack/core}/db-setup.sh:/db-setup.sh:ro
+      - ${CORE_DIR:-./release/stack/core}/grants.sql:/grants.sql:ro
+    depends_on:
+      migrate-email: { condition: service_completed_successfully }
+
+  identity-api:
+    <<: *hardened
+    image: ${REGISTRY}/identity-api:${IMAGE_TAG_CORE}
+    container_name: ${ENV_NAME}-identity-api
+    restart: unless-stopped
+    networks: [env]
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ConnectionStrings__PostgresConnection: "Host=postgres;Port=5432;Database=platform;Username=identity_app;Password=${PG_IDENTITY_PASSWORD:?set it in .env}"
+    volumes:
+      - ./config/identity-api.json:/app/appsettings.${ASPNETCORE_ENVIRONMENT:-Production}.json:ro
+    depends_on:
+      db-setup: { condition: service_completed_successfully }
+    healthcheck: *dotnet-health
+
+  core-api:
+    <<: *hardened
+    image: ${REGISTRY}/core-api:${IMAGE_TAG_CORE}
+    container_name: ${ENV_NAME}-core-api
+    restart: unless-stopped
+    networks: [env]
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ConnectionStrings__PostgresConnection: "Host=postgres;Port=5432;Database=platform;Username=core_app;Password=${PG_CORE_PASSWORD:?set it in .env}"
+    volumes:
+      - ./config/core-api.json:/app/appsettings.${ASPNETCORE_ENVIRONMENT:-Production}.json:ro
+    depends_on:
+      db-setup: { condition: service_completed_successfully }
+    healthcheck: *dotnet-health
+
+  email-api:
+    <<: *hardened
+    image: ${REGISTRY}/email-api:${IMAGE_TAG_CORE}
+    container_name: ${ENV_NAME}-email-api
+    restart: unless-stopped
+    networks: [env]
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ConnectionStrings__PostgresConnection: "Host=postgres;Port=5432;Database=platform;Username=email_app;Password=${PG_EMAIL_PASSWORD:?set it in .env}"
+    volumes:
+      - ./config/email-api.json:/app/appsettings.${ASPNETCORE_ENVIRONMENT:-Production}.json:ro
+    depends_on:
+      db-setup: { condition: service_completed_successfully }
+    healthcheck: *dotnet-health
+
+  gateway:
+    <<: *hardened
+    image: ${REGISTRY}/gateway:${IMAGE_TAG_CORE}
+    container_name: ${ENV_NAME}-gateway
+    restart: unless-stopped
+    networks: [env]
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ConnectionStrings__PostgresConnection: "Host=postgres;Port=5432;Database=platform;Username=gateway_ro;Password=${PG_GATEWAY_PASSWORD:?set it in .env}"
+    volumes:
+      - ./config/gateway.json:/app/appsettings.${ASPNETCORE_ENVIRONMENT:-Production}.json:ro
+    depends_on:
+      identity-api: { condition: service_healthy }
+      core-api: { condition: service_healthy }
+    healthcheck: *dotnet-health
+
+  # The only public door of the environment: serves the app and forwards /api to the gateway (the gateway has no route
+  # of its own in the proxy). HARNESS_BASE_PATH (/dev/, /test/ or / for live) and HARNESS_API_MODE (open or restricted)
+  # come from <env>/.env; see harness-web/nginx/entrypoint.sh in the repo.
+  harness:
+    <<: *hardened
+    image: ${REGISTRY}/harness:${IMAGE_TAG_CORE}
+    container_name: ${ENV_NAME}-harness
+    restart: unless-stopped
+    networks: [env]
+    environment:
+      HARNESS_BASE_PATH: ${HARNESS_BASE_PATH:-/${ENV_NAME}/}
+      HARNESS_API_MODE: ${HARNESS_API_MODE:-restricted}
+      HARNESS_GATEWAY_URL: http://gateway:8080
+    depends_on:
+      gateway: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s

@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Yarp.ReverseProxy.Configuration;
+using Yarp.ReverseProxy.Model;
 using Yarp.ReverseProxy.Transforms;
 
 namespace Gateway.Extensions;
@@ -28,7 +29,14 @@ public static class GatewayServiceExtensions
             .ValidateOnStart();
 
         services.AddOptions<RoutingOptions>().BindConfiguration(RoutingOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
-        services.AddOptions<RateLimitOptions>().BindConfiguration(RateLimitOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<RateLimitOptions>()
+            .BindConfiguration(RateLimitOptions.SectionName)
+            .ValidateDataAnnotations()
+            // Data annotations do not look inside the dictionary.
+            .Validate(
+                o => o.Projects.Values.All(p => p.FrontendPerMinute is null or (>= 1 and <= RateLimitOptions.MaxPerMinute)),
+                "RateLimiting:Projects:<slug>:FrontendPerMinute must be between 1 and 1000000.")
+            .ValidateOnStart();
         services.AddOptions<FrontendCorsOptions>().BindConfiguration(FrontendCorsOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
 
         return services;
@@ -96,7 +104,10 @@ public static class GatewayServiceExtensions
         return services;
     }
 
-    /// <summary>Per user (per IP when anonymous) for all projects, and a stricter per-IP limit for identity's auth endpoints.</summary>
+    /// <summary>
+    /// Per user (per IP when anonymous) for the APIs, per IP and app for the frontends, and per IP for identity's auth
+    /// endpoints, with the session calls counted apart from the ones that take a password or send an email.
+    /// </summary>
     public static IServiceCollection AddGatewayRateLimiting(this IServiceCollection services)
     {
         services.AddRateLimiter(_ => { });
@@ -111,6 +122,19 @@ public static class GatewayServiceExtensions
             limiter.AddPolicy(ProxyConfigBuilder.AuthRateLimitPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
                 "ip:" + ClientKey(context),
                 _ => PerMinute(limits.Value.AuthPerMinute)));
+
+            limiter.AddPolicy(ProxyConfigBuilder.SessionRateLimitPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+                "ip:" + ClientKey(context),
+                _ => PerMinute(limits.Value.SessionPerMinute)));
+
+            limiter.AddPolicy(ProxyConfigBuilder.FrontendRateLimitPolicy, context =>
+            {
+                // From the matched route, not the path the client wrote.
+                var slug = RouteSlug(context);
+                return RateLimitPartition.GetFixedWindowLimiter(
+                    "app:" + slug + "|ip:" + ClientKey(context),
+                    _ => PerMinute(limits.Value.FrontendPerMinuteFor(slug)));
+            });
         });
 
         return services;
@@ -132,6 +156,10 @@ public static class GatewayServiceExtensions
     }
 
     private static string ClientKey(HttpContext context) => context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+    private static string RouteSlug(HttpContext context) =>
+        context.GetEndpoint()?.Metadata.GetMetadata<RouteModel>()?.Config.Metadata?.GetValueOrDefault(ProxyConfigBuilder.SlugKey)
+        ?? string.Empty;
 
     private static FixedWindowRateLimiterOptions PerMinute(int permits) => new()
     {

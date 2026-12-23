@@ -1,0 +1,49 @@
+# The mock project (test API and test app). Added on top of core/deploy/compose.yml; started only when the settings of
+# every template in ./templates exist in the environment's config.
+
+x-dotnet-health: &dotnet-health
+  test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health HTTP/1.0\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q ' 200 '"]
+  interval: 10s
+  timeout: 5s
+  retries: 12
+  start_period: 20s
+
+# Applied to the long-running app containers: no capabilities and a read-only root filesystem (everything an app writes
+# goes to /tmp, which is a tmpfs). The mounted config files are read-only anyway. no-new-privileges is NOT used: on
+# this server it stops every container from starting ("exec ...: operation not permitted", the dotnet binary and the
+# harness entrypoint alike).
+x-hardened: &hardened
+  read_only: true
+  cap_drop: [ALL]
+  tmpfs: ["/tmp"]
+
+services:
+  # Test API for the whole chain.
+  mock-api:
+    <<: *hardened
+    image: ${REGISTRY}/mock-api:${IMAGE_TAG_MOCK}
+    container_name: ${ENV_NAME}-mock-api
+    restart: unless-stopped
+    networks: [env]
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+    volumes:
+      - ./config/mock-api.json:/app/appsettings.${ASPNETCORE_ENVIRONMENT:-Production}.json:ro
+    depends_on:
+      identity-api: { condition: service_healthy }
+    healthcheck: *dotnet-health
+
+  # Test frontend for the harness (an app in an iframe). The gateway serves it at /apps/mock/ once the mock project's
+  # frontendUrl is http://mock-web:8080/ (set by a core admin; see mock/web/docs).
+  mock-web:
+    <<: *hardened
+    image: ${REGISTRY}/mock-web:${IMAGE_TAG_MOCK}
+    container_name: ${ENV_NAME}-mock-web
+    restart: unless-stopped
+    networks: [env]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s

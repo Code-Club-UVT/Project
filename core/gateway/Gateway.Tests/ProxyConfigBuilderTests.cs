@@ -135,9 +135,18 @@ public class ProxyConfigBuilderTests
     {
         var config = Build(Row(slug: "identity", backend: "http://identity-api:8080/api", tokenMode: "PassThrough"));
 
-        Assert.Equal(["identity", "identity/auth"], config.Routes.Select(r => r.RouteId).Order().ToArray());
+        Assert.Equal(
+            ["identity", "identity/auth", "identity/logout", "identity/refresh"],
+            config.Routes.Select(r => r.RouteId).Order().ToArray());
         var auth = config.Routes.Single(r => r.RouteId == "identity/auth");
         Assert.Equal(ProxyConfigBuilder.AuthRateLimitPolicy, auth.RateLimiterPolicy);
+        foreach (var session in config.Routes.Where(r => r.RouteId is "identity/refresh" or "identity/logout"))
+        {
+            Assert.Equal(ProxyConfigBuilder.SessionRateLimitPolicy, session.RateLimiterPolicy);
+            Assert.Equal("anonymous", session.AuthorizationPolicy);
+            Assert.Equal("/api/identity", Assert.Single(session.Transforms!)["PathRemovePrefix"]);
+        }
+
         Assert.Single(config.Clusters);
     }
 
