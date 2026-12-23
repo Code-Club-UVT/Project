@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # The database passwords live in the environment's .env (PG_*_PASSWORD). Sourced by lib.sh and local-deploy/ctl.sh.
 # Uses the DOCKER array of the caller.
 
